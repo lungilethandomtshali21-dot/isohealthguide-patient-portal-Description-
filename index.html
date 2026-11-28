@@ -700,6 +700,7 @@ $("conversationSkip").addEventListener("click",()=>{
 });
 
 $("conversationReset").addEventListener("click",()=>{
+  emergencyGuardTriggered = false;
   conversationIndex=0;
   conversationResponses=[];
   $("conversationAnswer").value="";
