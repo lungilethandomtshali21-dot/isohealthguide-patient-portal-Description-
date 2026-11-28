@@ -716,5 +716,184 @@ async function initialise(){
 
 initialise();
 </script>
+
+<!-- ISOHEALTHGUIDE EMERGENCY ASSISTANCE -->
+<style>
+  .iso-emergency-button {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 9998;
+    background: #b42318;
+    color: white;
+    border: none;
+    border-radius: 40px;
+    padding: 14px 20px;
+    font: 700 15px system-ui, sans-serif;
+    box-shadow: 0 5px 18px #0003;
+    cursor: pointer;
+  }
+
+  .iso-emergency-panel {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #0009;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    font-family: system-ui, sans-serif;
+  }
+
+  .iso-emergency-panel.is-open {
+    display: flex;
+  }
+
+  .iso-emergency-content {
+    background: white;
+    color: #24352f;
+    width: 100%;
+    max-width: 440px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 18px;
+    padding: 25px;
+  }
+
+  .iso-emergency-content h2 {
+    margin-top: 0;
+    color: #b42318;
+  }
+
+  .iso-emergency-call {
+    display: block;
+    padding: 15px;
+    margin: 12px 0;
+    border-radius: 10px;
+    background: #b42318;
+    color: white;
+    text-align: center;
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  .iso-emergency-call.secondary {
+    background: #146b58;
+  }
+
+  .iso-emergency-close {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #bbc9c2;
+    background: white;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-top: 12px;
+  }
+
+  .iso-emergency-content p {
+    line-height: 1.6;
+  }
+</style>
+
+<button
+  id="isoEmergencyOpen"
+  class="iso-emergency-button"
+  type="button"
+  aria-haspopup="dialog"
+  aria-controls="isoEmergencyPanel"
+>
+  Emergency Help
+</button>
+
+<div
+  id="isoEmergencyPanel"
+  class="iso-emergency-panel"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="isoEmergencyTitle"
+  aria-hidden="true"
+>
+  <div class="iso-emergency-content">
+    <h2 id="isoEmergencyTitle">Emergency Assistance</h2>
+
+    <p>
+      If you or someone else may be experiencing
+      a medical emergency, contact emergency
+      services immediately.
+    </p>
+
+    <a class="iso-emergency-call" href="tel:112">
+      Call 112 — Mobile Emergency
+    </a>
+
+    <a class="iso-emergency-call secondary" href="tel:10177">
+      Call 10177 — Ambulance
+    </a>
+
+    <p>
+      Tell the emergency operator your location,
+      nearby landmarks and what is happening.
+      Follow their instructions.
+    </p>
+
+    <p style="font-size:13px;color:#647771">
+      IsoHealthGuide does not dispatch ambulances
+      or monitor emergency calls.
+      Calling depends on your device and phone service.
+    </p>
+
+    <button
+      id="isoEmergencyClose"
+      class="iso-emergency-close"
+      type="button"
+    >
+      Close
+    </button>
+  </div>
+</div>
+
+<script>
+(function () {
+  const openButton =
+    document.getElementById("isoEmergencyOpen");
+
+  const panel =
+    document.getElementById("isoEmergencyPanel");
+
+  const closeButton =
+    document.getElementById("isoEmergencyClose");
+
+  function openEmergency() {
+    panel.classList.add("is-open");
+    panel.setAttribute("aria-hidden", "false");
+    closeButton.focus();
+  }
+
+  function closeEmergency() {
+    panel.classList.remove("is-open");
+    panel.setAttribute("aria-hidden", "true");
+    openButton.focus();
+  }
+
+  openButton.addEventListener("click", openEmergency);
+  closeButton.addEventListener("click", closeEmergency);
+
+  panel.addEventListener("click", function (event) {
+    if (event.target === panel) {
+      closeEmergency();
+    }
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" &&
+        panel.classList.contains("is-open")) {
+      closeEmergency();
+    }
+  });
+})();
+</script>
+<!-- END EMERGENCY ASSISTANCE -->
 </body>
 </html>
