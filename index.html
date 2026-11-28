@@ -565,6 +565,44 @@ $("withdrawWhatsappConsent").addEventListener("click",()=>{
   saveConsent(false);
 });
 
+const emergencyPatterns = [
+  /\b(can'?t|cannot|unable to)\s+(breathe|breath)\b/i,
+  /\b(struggling to breathe|severe difficulty breathing)\b/i,
+  /\b(severe|crushing)\s+chest\s+(pain|pressure)\b/i,
+  /\b(face droop(?:ing|ed)?|sudden slurred speech)\b/i,
+  /\b(sudden weakness)\s+(on one side|of one side)\b/i,
+  /\b(unconscious|not breathing)\b/i,
+  /\b(throat swelling|tongue swelling)\b/i
+];
+
+let emergencyGuardTriggered = false;
+
+function checkEmergencyWarning(text) {
+  if (emergencyGuardTriggered) return true;
+
+  const possibleEmergency = emergencyPatterns.some(
+    pattern => pattern.test(text)
+  );
+
+  if (!possibleEmergency) return false;
+
+  emergencyGuardTriggered = true;
+
+  $("conversationInputArea").hidden = true;
+  $("conversationNext").hidden = true;
+  $("conversationSkip").hidden = true;
+  $("conversationResult").hidden = true;
+
+  $("conversationStep").textContent =
+    "Your description may indicate an emergency. " +
+    "Please seek emergency medical assistance now. " +
+    "Do not wait for this assistant.";
+
+  $("isoEmergencyOpen").click();
+
+  return true;
+}
+
 // PHASE 3: GUIDED CONSULTATION DRAFT
 // No AI API calls, database writes or automatic clinical decisions.
 const conversationQuestions=[
