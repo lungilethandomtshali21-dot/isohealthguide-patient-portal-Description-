@@ -919,3 +919,292 @@ initialise();
 </script>
 </body>
 </html>
+
+<!-- PHASE 6: HELP ME REMEMBER -->
+<style>
+#rememberSection{margin-top:25px}
+.remember-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.remember-item{padding:16px;border:1px solid #dce8e1;border-radius:12px;margin:12px 0;background:#fff}
+.remember-item strong{display:block;font-size:17px}
+.remember-item p{margin:5px 0}
+.remember-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.remember-note{padding:12px;background:#fff7e6;border:1px solid #f2dca6;border-radius:10px;margin:15px 0}
+.remember-empty{color:#647771;padding:15px 0}
+@media(max-width:800px){.remember-grid{grid-template-columns:1fr}}
+</style>
+
+<script>
+(function(){
+"use strict";
+
+const dashboard=document.getElementById("dashboardView");
+if(!dashboard)return;
+
+const section=document.createElement("section");
+section.id="rememberSection";
+section.className="card assistant";
+
+section.innerHTML=`
+<div class="eyebrow">PHASE 6 · HELP ME REMEMBER</div>
+<h2 id="rememberTitle">Help Me Remember</h2>
+<p id="rememberIntro" class="muted">
+Organise a fictional medication schedule and track entries
+during this browser session.
+</p>
+
+<div id="rememberSafety" class="remember-note">
+Development prototype only. Enter fictional information.
+Always follow instructions from your healthcare professional.
+This tool does not send reminders or verify medication instructions.
+</div>
+
+<div class="remember-grid">
+<div>
+<h3 id="rememberAddTitle">Add medication</h3>
+<form id="rememberForm">
+<label id="rememberNameLabel" for="rememberName">
+Medication name
+</label>
+<input id="rememberName" maxlength="100" required
+placeholder="Example Medicine A">
+
+<label id="rememberInstructionsLabel" for="rememberInstructions">
+Instructions from healthcare professional
+</label>
+<textarea id="rememberInstructions" maxlength="300"
+required placeholder="Use fictional instructions only"></textarea>
+
+<label id="rememberTimeLabel" for="rememberTime">
+Scheduled time
+</label>
+<input id="rememberTime" type="time" required>
+
+<button class="btn" id="rememberSave" type="submit">
+Add to my list
+</button>
+</form>
+</div>
+
+<div>
+<h3 id="rememberListTitle">My medication schedule</h3>
+<p id="rememberSessionNote" class="small">
+This list is temporary and disappears when the page is refreshed.
+</p>
+<div id="rememberList" aria-live="polite"></div>
+</div>
+</div>
+</section>`;
+
+dashboard.appendChild(section);
+
+const $r=id=>document.getElementById(id);
+const medications=[];
+let rememberLanguage="en";
+
+const words={
+en:{
+title:"Help Me Remember",
+intro:"Organise a fictional medication schedule and track entries during this browser session.",
+safety:"Development prototype only. Enter fictional information. Always follow instructions from your healthcare professional. This tool does not send reminders or verify medication instructions.",
+add:"Add medication",
+name:"Medication name",
+instructions:"Instructions from healthcare professional",
+time:"Scheduled time",
+save:"Add to my list",
+list:"My medication schedule",
+session:"This list is temporary and disappears when the page is refreshed.",
+empty:"No medications added yet.",
+taken:"Mark as taken",
+completed:"Marked as taken",
+undo:"Undo",
+remove:"Remove",
+confirm:"Remove this medication?",
+instructionTitle:"Instructions",
+timeTitle:"Scheduled time",
+placeholderName:"Example Medicine A",
+placeholderInstructions:"Use fictional instructions only"
+},
+zu:{
+title:"Ngisize Ngikhumbule",
+intro:"Hlela uhlelo lwemithi eqanjiwe futhi ulandelele okufakile ngesikhathi usebenzisa leli khasi.",
+safety:"Lolu uhlelo lokuhlola kuphela. Faka imininingwane eqanjiwe. Landela njalo imiyalelo yomsebenzi wezempilo. Leli thuluzi alithumeli izikhumbuzi futhi aliqinisekisi imiyalelo yemithi.",
+add:"Faka umuthi",
+name:"Igama lomuthi",
+instructions:"Imiyalelo evela kumsebenzi wezempilo",
+time:"Isikhathi esihleliwe",
+save:"Faka ohlwini lwami",
+list:"Uhlelo lwami lwemithi",
+session:"Lolu hlu lungolwesikhashana futhi luzonyamalala uma uvuselela ikhasi.",
+empty:"Ayikho imithi efakiwe.",
+taken:"Maka njengothathiwe",
+completed:"Umakwe njengothathiwe",
+undo:"Buyisela emuva",
+remove:"Susa",
+confirm:"Susa lo muthi?",
+instructionTitle:"Imiyalelo",
+timeTitle:"Isikhathi",
+placeholderName:"Umuthi A wesibonelo",
+placeholderInstructions:"Sebenzisa imiyalelo eqanjiwe kuphela"
+},
+st:{
+title:"Nthuse ho Hopola",
+intro:"Hlophisa lenane la meriana ya boiqapelo mme o latele dintlha nakong ena ya tshebediso.",
+safety:"Mohlala wa teko feela. Kenya dintlha tsa boiqapelo. Kamehla latela ditaelo tsa mosebeletsi wa bophelo. Sesebediswa sena ha se romele dikgopotso kapa ho netefatsa ditaelo tsa meriana.",
+add:"Kenya moriana",
+name:"Lebitso la moriana",
+instructions:"Ditaelo tse tswang ho mosebeletsi wa bophelo",
+time:"Nako e rerilweng",
+save:"Kenya lenaneng la ka",
+list:"Lenane la ka la meriana",
+session:"Lenane lena ke la nakwana mme le tla nyamela ha o kenya leqephe hape.",
+empty:"Ha ho meriana e kentsweng.",
+taken:"Tshwaya hore o o nkile",
+completed:"O tshwailwe hore o nkilwe",
+undo:"Kgutlisa",
+remove:"Tlosa",
+confirm:"Tlosa moriana ona?",
+instructionTitle:"Ditaelo",
+timeTitle:"Nako",
+placeholderName:"Moriana A wa mohlala",
+placeholderInstructions:"Sebedisa ditaelo tsa boiqapelo feela"
+},
+af:{
+title:"Help My Onthou",
+intro:"Organiseer 'n fiktiewe medikasieskedule en hou inskrywings gedurende hierdie blaaiersessie by.",
+safety:"Slegs 'n ontwikkelingsprototipe. Voer fiktiewe inligting in. Volg altyd jou gesondheidswerker se instruksies. Hierdie hulpmiddel stuur nie herinnerings nie en bevestig nie medikasie-instruksies nie.",
+add:"Voeg medikasie by",
+name:"Naam van medikasie",
+instructions:"Instruksies van gesondheidswerker",
+time:"Geskeduleerde tyd",
+save:"Voeg by my lys",
+list:"My medikasieskedule",
+session:"Hierdie lys is tydelik en verdwyn wanneer die bladsy herlaai word.",
+empty:"Geen medikasie is nog bygevoeg nie.",
+taken:"Merk as geneem",
+completed:"Gemerk as geneem",
+undo:"Ontdoen",
+remove:"Verwyder",
+confirm:"Verwyder hierdie medikasie?",
+instructionTitle:"Instruksies",
+timeTitle:"Tyd",
+placeholderName:"Voorbeeldmedikasie A",
+placeholderInstructions:"Gebruik slegs fiktiewe instruksies"
+}
+};
+
+function text(key){
+return (words[rememberLanguage]||words.en)[key];
+}
+
+function translateRemember(){
+rememberLanguage=$r("languageSelect")?.value||"en";
+
+const fields={
+rememberTitle:"title",
+rememberIntro:"intro",
+rememberSafety:"safety",
+rememberAddTitle:"add",
+rememberNameLabel:"name",
+rememberInstructionsLabel:"instructions",
+rememberTimeLabel:"time",
+rememberSave:"save",
+rememberListTitle:"list",
+rememberSessionNote:"session"
+};
+
+Object.entries(fields).forEach(([id,key])=>{
+$r(id).textContent=text(key);
+});
+
+$r("rememberName").placeholder=text("placeholderName");
+$r("rememberInstructions").placeholder=text("placeholderInstructions");
+
+renderRemember();
+}
+
+function renderRemember(){
+const list=$r("rememberList");
+list.replaceChildren();
+
+if(!medications.length){
+const empty=document.createElement("p");
+empty.className="remember-empty";
+empty.textContent=text("empty");
+list.appendChild(empty);
+return;
+}
+
+const sorted=[...medications].sort((a,b)=>a.time.localeCompare(b.time));
+
+sorted.forEach(item=>{
+const card=document.createElement("div");
+card.className="remember-item";
+
+const title=document.createElement("strong");
+title.textContent=item.name;
+
+const instructions=document.createElement("p");
+instructions.textContent=text("instructionTitle")+": "+item.instructions;
+
+const time=document.createElement("p");
+time.textContent=text("timeTitle")+": "+item.time;
+
+const status=document.createElement("span");
+status.className=item.taken?"pill":"pill inactive";
+status.textContent=item.taken?text("completed"):text("timeTitle");
+
+const actions=document.createElement("div");
+actions.className="remember-actions";
+
+const toggle=document.createElement("button");
+toggle.type="button";
+toggle.className="btn secondary";
+toggle.textContent=item.taken?text("undo"):text("taken");
+toggle.addEventListener("click",()=>{
+item.taken=!item.taken;
+renderRemember();
+});
+
+const remove=document.createElement("button");
+remove.type="button";
+remove.className="btn secondary";
+remove.textContent=text("remove");
+remove.addEventListener("click",()=>{
+if(!confirm(text("confirm")))return;
+const index=medications.findIndex(m=>m.id===item.id);
+if(index>=0)medications.splice(index,1);
+renderRemember();
+});
+
+actions.append(toggle,remove);
+card.append(title,instructions,time,status,actions);
+list.appendChild(card);
+});
+}
+
+$r("rememberForm").addEventListener("submit",event=>{
+event.preventDefault();
+
+const name=$r("rememberName").value.trim();
+const instructions=$r("rememberInstructions").value.trim();
+const time=$r("rememberTime").value;
+
+if(!name||!instructions||!time)return;
+
+medications.push({
+id:crypto.randomUUID(),
+name,
+instructions,
+time,
+taken:false
+});
+
+$r("rememberForm").reset();
+renderRemember();
+});
+
+$r("languageSelect").addEventListener("change",translateRemember);
+translateRemember();
+})();
+</script>
+<!-- END PHASE 6 -->
