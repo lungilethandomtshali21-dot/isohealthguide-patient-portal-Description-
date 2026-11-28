@@ -671,7 +671,20 @@ function renderConversation(){
   $("consultationDraft").value=lines.join("\n");
 }
 
-function advanceConversation(value){
+
+function advanceConversation(value) {
+  if (emergencyGuardTriggered) return;
+
+  const answer = value.trim() || "Not sure";
+
+  if (checkEmergencyWarning(answer)) return;
+
+  conversationResponses.push(answer);
+  conversationIndex++;
+  $("conversationAnswer").value = "";
+  renderConversation();
+}
+
   conversationResponses.push(value.trim()||"Not sure");
   conversationIndex++;
   $("conversationAnswer").value="";
