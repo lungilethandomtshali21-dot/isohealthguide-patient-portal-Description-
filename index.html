@@ -4,8 +4,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#146b58">
 <title>IsoHealthGuide SA | Patient Portal</title>
 <meta name="description" content="IsoHealthGuide SA patient appointment and reminder management prototype.">
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -18,20 +20,27 @@
   --muted:#647771;
   --border:#dce8e1;
 }
+
 * { box-sizing:border-box; }
+
 body {
   margin:0;
-  font-family:Arial,Helvetica,sans-serif;
-  background:var(--cream);
+  font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  background:#f6f9f7;
   color:var(--text);
   line-height:1.6;
 }
+
 button,input,select { font:inherit; }
 button { cursor:pointer; }
-button:focus-visible,input:focus-visible,select:focus-visible {
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
   outline:3px solid #69bfa4;
   outline-offset:2px;
 }
+
 header {
   background:white;
   border-bottom:1px solid var(--border);
@@ -40,13 +49,21 @@ header {
   justify-content:space-between;
   align-items:center;
   gap:16px;
+  position:sticky;
+  top:0;
+  z-index:10;
+  box-shadow:0 2px 14px #153b3509;
 }
+
 .brand {
   color:var(--dark);
   font-size:21px;
   font-weight:800;
+  letter-spacing:-.7px;
 }
+
 .brand span { color:#299778; }
+
 .btn {
   border:0;
   border-radius:9px;
@@ -54,16 +71,29 @@ header {
   color:white;
   padding:12px 20px;
   font-weight:650;
+  transition:background .2s,transform .2s;
 }
+
+.btn:hover:not(:disabled) {
+  background:#0e5646;
+  transform:translateY(-1px);
+}
+
 .btn.secondary {
   background:white;
   color:var(--green);
   border:1px solid var(--green);
 }
+
+.btn.secondary:hover:not(:disabled) {
+  background:var(--mint);
+}
+
 .btn:disabled {
   opacity:.5;
   cursor:not-allowed;
 }
+
 .hero {
   background:linear-gradient(130deg,#e5f5e9,#f8fbf7 70%);
   padding:85px 8%;
@@ -72,6 +102,7 @@ header {
   align-items:center;
   gap:50px;
 }
+
 .eyebrow {
   color:var(--green);
   font-size:13px;
@@ -79,56 +110,75 @@ header {
   text-transform:uppercase;
   letter-spacing:2px;
 }
+
 h1 {
   color:var(--dark);
   font-size:clamp(38px,5vw,64px);
   line-height:1.12;
   margin:16px 0 24px;
 }
+
 h2 { color:var(--dark); }
+
 .hero p {
   max-width:530px;
   font-size:18px;
   color:var(--muted);
 }
+
 .hero-card {
   background:white;
   border-radius:22px;
   padding:35px;
   box-shadow:0 20px 55px #153b3514;
 }
+
 .feature {
   display:flex;
   gap:14px;
   padding:14px 0;
   border-bottom:1px solid var(--border);
 }
+
 .feature:last-child { border:0; }
+
 .feature-icon {
   background:var(--mint);
   border-radius:10px;
   padding:9px 13px;
   height:fit-content;
 }
+
 .feature strong { display:block; }
 .feature small { color:var(--muted); }
+
 section.content {
   padding:65px 8%;
   max-width:1250px;
   margin:auto;
 }
+
 .cards {
   display:grid;
   grid-template-columns:repeat(3,1fr);
   gap:20px;
 }
+
 .card {
   background:white;
   border:1px solid var(--border);
   border-radius:16px;
   padding:25px;
+  box-shadow:0 8px 26px #153b3509;
 }
-.card h3 { color:var(--dark); }
+
+.card h3 {
+  color:var(--dark);
+  margin-top:0;
+  font-size:20px;
+  letter-spacing:-.3px;
+}
+
 .auth-container {
   max-width:470px;
   margin:45px auto;
@@ -137,12 +187,14 @@ section.content {
   border:1px solid var(--border);
   border-radius:18px;
 }
+
 label {
   display:block;
   margin:15px 0 6px;
   font-weight:650;
   font-size:14px;
 }
+
 input,select {
   width:100%;
   padding:13px;
@@ -151,10 +203,12 @@ input,select {
   background:white;
   color:var(--text);
 }
+
 form .btn {
   width:100%;
   margin-top:20px;
 }
+
 .link-button {
   border:none;
   background:none;
@@ -163,6 +217,7 @@ form .btn {
   text-decoration:underline;
   padding:8px;
 }
+
 .message {
   margin:15px 0;
   padding:12px;
@@ -170,52 +225,159 @@ form .btn {
   background:var(--mint);
   color:var(--dark);
 }
+
 .message.error {
   background:#fff0ed;
   color:#963a2d;
 }
+
 .dashboard {
-  max-width:1100px;
-  margin:35px auto;
+  max-width:1160px;
+  margin:42px auto;
   padding:0 20px;
 }
+
+.dashboard h2 {
+  font-size:clamp(27px,3.5vw,39px);
+  margin:6px 0;
+  letter-spacing:-1px;
+}
+
+.dashboard-intro {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:20px;
+  margin-bottom:20px;
+}
+
+.dashboard-subtitle {
+  color:var(--muted);
+  margin:4px 0 0;
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+  margin:20px 0 24px;
+}
+
+.stat {
+  padding:20px;
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:15px;
+}
+
+.stat-label {
+  color:var(--muted);
+  font-size:13px;
+  font-weight:700;
+}
+
+.stat-value {
+  color:var(--dark);
+  font-size:29px;
+  font-weight:800;
+  line-height:1.35;
+}
+
+.stat-note {
+  color:var(--muted);
+  font-size:12px;
+}
+
 .dashboard-grid {
   display:grid;
   grid-template-columns:1fr 1fr;
   gap:22px;
+  align-items:start;
 }
+
 .appointment {
+  background:#fbfdfb;
   border:1px solid var(--border);
+  border-left:4px solid var(--green);
   padding:15px;
   border-radius:10px;
   margin-top:12px;
 }
+
 .appointment strong { display:block; }
+
+.appointment-date {
+  font-weight:600;
+  margin:5px 0;
+}
+
+.appointment small {
+  display:block;
+  margin-top:5px;
+}
+
 .muted { color:var(--muted); }
+
+.section-note {
+  color:var(--muted);
+  font-size:13px;
+  margin-top:-4px;
+}
+
+.status-pill {
+  display:inline-block;
+  border-radius:999px;
+  padding:4px 11px;
+  font-size:13px;
+  font-weight:750;
+  background:var(--mint);
+  color:var(--green);
+}
+
+.status-pill.inactive {
+  background:#f1f3f2;
+  color:#52645e;
+}
+
 .notice {
   background:#fff7e6;
+  border:1px solid #f2dca6;
   padding:15px;
   border-radius:10px;
   font-size:14px;
 }
+
 footer {
   padding:35px 8%;
   text-align:center;
   background:var(--dark);
   color:white;
-  margin-top:60px;
+  margin-top:70px;
 }
+
 [hidden] { display:none !important; }
+
 @media(max-width:800px) {
   .hero {
     grid-template-columns:1fr;
     padding:50px 6%;
   }
+
   .cards,.dashboard-grid {
     grid-template-columns:1fr;
   }
+
+  .stats { grid-template-columns:1fr 1fr; }
+  .dashboard-intro { display:block; }
   header { padding:15px 5%; }
   .brand { font-size:18px; }
+}
+
+@media(max-width:480px) {
+  .stats { grid-template-columns:1fr; }
+  .dashboard { padding:0 14px; }
+  .card { padding:20px; }
+  .hero-card { padding:24px; }
 }
 </style>
 </head>
@@ -226,32 +388,39 @@ footer {
   <div class="brand">
     iso<span>healthguide</span> SA
   </div>
+
   <button id="headerAction" class="btn secondary" type="button">
     Patient Login
   </button>
 </header>
 
 <main>
+
 <div id="statusMessage" role="status" aria-live="polite"
 style="max-width:900px;margin:15px auto;padding:0 20px"></div>
 
 <!-- HOME -->
 <div id="homeView">
+
   <section class="hero">
     <div>
       <div class="eyebrow">
         Healthcare information made accessible
       </div>
+
       <h1>Better health conversations begin here.</h1>
+
       <p>
         Understand general health information,
         prepare for appointments and stay organised
         with IsoHealthGuide SA.
       </p>
+
       <p>
         Designed for South Africa, with multilingual
         support planned.
       </p>
+
       <button id="getStarted" class="btn" type="button">
         Get Started
       </button>
@@ -354,9 +523,19 @@ style="max-width:900px;margin:15px auto;padding:0 20px"></div>
 
 <!-- PATIENT DASHBOARD -->
 <section id="dashboardView" class="dashboard" hidden>
+
   <div class="eyebrow">Patient portal</div>
-  <h2>Welcome to your dashboard</h2>
-  <p id="accountEmail" class="muted"></p>
+
+  <div class="dashboard-intro">
+    <div>
+      <h2>Your health, organised.</h2>
+      <p class="dashboard-subtitle">
+        Manage test appointments and your communication
+        preferences in one place.
+      </p>
+      <p id="accountEmail" class="muted"></p>
+    </div>
+  </div>
 
   <div class="notice">
     Development prototype: use fictional appointments only.
@@ -364,13 +543,42 @@ style="max-width:900px;margin:15px auto;padding:0 20px"></div>
     WhatsApp reminders are not yet active.
   </div>
 
-  <div class="dashboard-grid" style="margin-top:24px">
+  <!-- DASHBOARD SUMMARY -->
+  <div class="stats" aria-label="Dashboard summary">
+
+    <div class="stat">
+      <div class="stat-label">Upcoming appointments</div>
+      <div class="stat-value" id="upcomingCount">—</div>
+      <div class="stat-note">Scheduled or confirmed</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">Next appointment</div>
+      <div class="stat-value" id="nextAppointment"
+           style="font-size:19px">—</div>
+      <div class="stat-note">Shown in your local time</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">WhatsApp preference</div>
+      <div class="stat-value" id="consentSummary"
+           style="font-size:19px">Checking...</div>
+      <div class="stat-note">Delivery is not active yet</div>
+    </div>
+
+  </div>
+
+  <div class="dashboard-grid">
 
     <!-- APPOINTMENT FORM -->
     <div class="card">
       <h3>Add an appointment</h3>
+      <p class="section-note">
+        For testing only. Adding an entry does not book a clinic visit.
+      </p>
 
       <form id="appointmentForm">
+
         <label for="clinicName">Clinic or facility</label>
         <input id="clinicName" maxlength="150"
           placeholder="Example Test Clinic" required>
@@ -378,6 +586,7 @@ style="max-width:900px;margin:15px auto;padding:0 20px"></div>
         <label for="appointmentDate">
           Appointment date and time
         </label>
+
         <input id="appointmentDate"
           type="datetime-local" required>
 
@@ -402,15 +611,22 @@ style="max-width:900px;margin:15px auto;padding:0 20px"></div>
         <button class="btn" type="submit">
           Save appointment
         </button>
+
       </form>
 
       <p id="appointmentMessage"
-        role="status" aria-live="polite"></p>
+         role="status" aria-live="polite"></p>
     </div>
 
     <!-- UPCOMING APPOINTMENTS -->
     <div class="card">
       <h3>Upcoming appointments</h3>
+
+      <p class="section-note">
+        These are personal planning entries,
+        not clinic-confirmed bookings.
+      </p>
+
       <div id="appointmentList" aria-live="polite">
         Loading appointments...
       </div>
@@ -419,7 +635,9 @@ style="max-width:900px;margin:15px auto;padding:0 20px"></div>
     <!-- CONSULTATION PREPARATION -->
     <div class="card">
       <h3>Consultation preparation</h3>
+
       <p>Before your appointment, consider:</p>
+
       <ul>
         <li>Writing down questions you want to ask.</li>
         <li>Preparing a list of medicines you take.</li>
@@ -429,7 +647,7 @@ style="max-width:900px;margin:15px auto;padding:0 20px"></div>
 
     <!-- WHATSAPP CONSENT -->
     <div class="card">
-      <h3>WhatsApp Reminder Preferences</h3>
+      <h3>WhatsApp reminder preferences</h3>
 
       <p class="muted">
         Choose whether to receive appointment reminders
@@ -438,7 +656,10 @@ style="max-width:900px;margin:15px auto;padding:0 20px"></div>
 
       <p>
         <strong>Current status:</strong>
-        <span id="consentStatus">Checking...</span>
+        <span id="consentStatus"
+              class="status-pill inactive">
+          Checking...
+        </span>
       </p>
 
       <label style="display:flex;gap:10px;align-items:flex-start">
@@ -466,7 +687,7 @@ style="max-width:900px;margin:15px auto;padding:0 20px"></div>
       </button>
 
       <p id="consentMessage"
-        role="status" aria-live="polite"></p>
+         role="status" aria-live="polite"></p>
 
       <p class="muted" style="font-size:13px">
         WhatsApp reminders are not yet active.
@@ -476,6 +697,7 @@ style="max-width:900px;margin:15px auto;padding:0 20px"></div>
 
   </div>
 </section>
+
 </main>
 
 <footer>
@@ -489,6 +711,7 @@ style="max-width:900px;margin:15px auto;padding:0 20px"></div>
 <script>
 // SUPABASE PUBLIC CONFIGURATION
 // Never put service_role or secret keys in this file.
+
 const SUPABASE_URL =
   "https://okgthmbbvpsrjovvmwib.supabase.co";
 
@@ -504,6 +727,8 @@ const $ = id => document.getElementById(id);
 
 let currentUser = null;
 let authMode = "signup";
+
+// NAVIGATION
 
 function showView(view) {
   ["homeView","authView","dashboardView"].forEach(id => {
@@ -543,7 +768,6 @@ function setAuthMode(mode) {
   $("authMessage").textContent = "";
 }
 
-// NAVIGATION
 $("getStarted").addEventListener("click",() => {
   setAuthMode("signup");
   showView("authView");
@@ -567,6 +791,7 @@ $("headerAction").addEventListener("click",async () => {
 });
 
 // REGISTRATION AND LOGIN
+
 $("authForm").addEventListener("submit",async event => {
   event.preventDefault();
 
@@ -588,24 +813,31 @@ $("authForm").addEventListener("submit",async event => {
 
       if (error) throw error;
 
-      message("authMessage",
-        "Registration request received. Check your email for a confirmation link if one was sent.");
+      message(
+        "authMessage",
+        "Registration request received. Check your email for a confirmation link if one was sent."
+      );
+
     } else {
       const {error} = await db.auth.signInWithPassword({
         email,password
       });
 
       if (error) throw error;
+
       await loadSession();
     }
+
   } catch(error) {
     message("authMessage",error.message,true);
+
   } finally {
     $("authSubmit").disabled = false;
   }
 });
 
 // LOAD PATIENT SESSION
+
 async function loadSession() {
   const {data,error} = await db.auth.getUser();
 
@@ -616,15 +848,23 @@ async function loadSession() {
   }
 
   currentUser = data.user;
-  $("accountEmail").textContent = currentUser.email || "";
+
+  $("accountEmail").textContent =
+    currentUser.email || "";
 
   showView("dashboardView");
 
   await loadAppointments();
-  await loadWhatsappConsent();
+
+  try {
+    await loadWhatsappConsent();
+  } catch(error) {
+    console.warn("Consent status could not be loaded.");
+  }
 }
 
 // SAVE APPOINTMENT
+
 $("appointmentForm").addEventListener("submit",async event => {
   event.preventDefault();
 
@@ -637,39 +877,59 @@ $("appointmentForm").addEventListener("submit",async event => {
 
   if (!clinic || !dateInput ||
       Number.isNaN(date.getTime())) {
-    message("appointmentMessage",
-      "Enter a valid appointment.",true);
+    message(
+      "appointmentMessage",
+      "Enter a valid appointment.",
+      true
+    );
     return;
   }
 
   if (date <= new Date()) {
-    message("appointmentMessage",
-      "Please select a future appointment.",true);
+    message(
+      "appointmentMessage",
+      "Please select a future appointment.",
+      true
+    );
     return;
   }
 
-  const {error} = await db.from("appointments").insert({
-    patient_id:currentUser.id,
-    clinic_name:clinic,
-    appointment_date:date.toISOString(),
-    reminder_enabled:hours > 0,
-    reminder_hours_before:hours || 24,
-    status:"scheduled"
-  });
+  const submitButton =
+    $("appointmentForm").querySelector('button[type="submit"]');
 
-  if (error) {
+  submitButton.disabled = true;
+
+  try {
+    const {error} = await db.from("appointments").insert({
+      patient_id:currentUser.id,
+      clinic_name:clinic,
+      appointment_date:date.toISOString(),
+      reminder_enabled:hours > 0,
+      reminder_hours_before:hours || 24,
+      status:"scheduled"
+    });
+
+    if (error) throw error;
+
+    message(
+      "appointmentMessage",
+      "Test appointment saved successfully."
+    );
+
+    $("appointmentForm").reset();
+
+    await loadAppointments();
+
+  } catch(error) {
     message("appointmentMessage",error.message,true);
-    return;
+
+  } finally {
+    submitButton.disabled = false;
   }
-
-  message("appointmentMessage",
-    "Test appointment saved successfully.");
-
-  $("appointmentForm").reset();
-  await loadAppointments();
 });
 
 // LOAD APPOINTMENTS
+
 async function loadAppointments() {
   if (!currentUser) return;
 
@@ -689,10 +949,24 @@ async function loadAppointments() {
   if (error) {
     list.textContent =
       "Unable to load appointments: " + error.message;
+
+    $("upcomingCount").textContent = "—";
+    $("nextAppointment").textContent = "Unavailable";
     return;
   }
 
   list.replaceChildren();
+
+  $("upcomingCount").textContent =
+    String((data || []).length);
+
+  $("nextAppointment").textContent =
+    data && data.length
+      ? new Date(data[0].appointment_date).toLocaleString(
+          "en-ZA",
+          {dateStyle:"medium",timeStyle:"short"}
+        )
+      : "None planned";
 
   if (!data || !data.length) {
     list.textContent = "No upcoming appointments.";
@@ -707,14 +981,20 @@ async function loadAppointments() {
     title.textContent = item.clinic_name;
 
     const date = document.createElement("div");
-    date.textContent = new Date(item.appointment_date)
-      .toLocaleString("en-ZA",{
-        dateStyle:"medium",
-        timeStyle:"short"
-      });
+    date.className = "appointment-date";
+
+    date.textContent =
+      new Date(item.appointment_date).toLocaleString(
+        "en-ZA",
+        {
+          dateStyle:"medium",
+          timeStyle:"short"
+        }
+      );
 
     const reminder = document.createElement("small");
     reminder.className = "muted";
+
     reminder.textContent = item.reminder_enabled
       ? "Reminder preference: " +
         item.reminder_hours_before + " hours before"
@@ -726,6 +1006,12 @@ async function loadAppointments() {
     cancel.textContent = "Cancel appointment entry";
 
     cancel.addEventListener("click",async () => {
+      if (!window.confirm(
+        "Remove this appointment entry from your upcoming list?"
+      )) return;
+
+      cancel.disabled = true;
+
       const {error} = await db
         .from("appointments")
         .update({status:"cancelled"})
@@ -733,7 +1019,12 @@ async function loadAppointments() {
         .eq("patient_id",currentUser.id);
 
       if (error) {
-        alert("Unable to update appointment.");
+        message(
+          "statusMessage",
+          "Unable to cancel appointment: " + error.message,
+          true
+        );
+        cancel.disabled = false;
       } else {
         await loadAppointments();
       }
@@ -745,6 +1036,7 @@ async function loadAppointments() {
 }
 
 // LOAD WHATSAPP CONSENT
+
 async function loadWhatsappConsent() {
   if (!db || !currentUser) return;
 
@@ -756,8 +1048,10 @@ async function loadWhatsappConsent() {
 
   if (error) {
     $("consentStatus").textContent = "Unable to load";
+    $("consentSummary").textContent = "Unavailable";
+
     message("consentMessage",error.message,true);
-    return;
+    throw error;
   }
 
   const consent = data?.consent_given === true;
@@ -766,9 +1060,18 @@ async function loadWhatsappConsent() {
 
   $("consentStatus").textContent =
     consent ? "Consent recorded" : "Not consented";
+
+  $("consentStatus").className =
+    consent ? "status-pill" : "status-pill inactive";
+
+  $("consentSummary").textContent =
+    consent ? "Opted in" : "Not opted in";
+
+  $("consentMessage").textContent = "";
 }
 
 // SAVE OR WITHDRAW CONSENT
+
 async function saveConsent(value) {
   if (!db || !currentUser) return;
 
@@ -794,8 +1097,10 @@ async function saveConsent(value) {
         ? "Your WhatsApp consent preference has been saved."
         : "Your WhatsApp consent has been withdrawn."
     );
+
   } catch(error) {
     message("consentMessage",error.message,true);
+
   } finally {
     saveButton.disabled = false;
     withdrawButton.disabled = false;
@@ -811,6 +1116,7 @@ $("withdrawWhatsappConsent").addEventListener("click",() => {
 });
 
 // INITIALISE APPLICATION
+
 async function initialise() {
   const {data} = await db.auth.getSession();
 
@@ -822,11 +1128,30 @@ async function initialise() {
     if (event === "SIGNED_OUT") {
       currentUser = null;
       showView("homeView");
+
     } else if (event === "SIGNED_IN" && session) {
       setTimeout(loadSession,0);
     }
   });
 }
+
+// Prevent selecting past dates in the appointment form.
+
+function setMinimumAppointmentDate() {
+  const d = new Date(
+    Date.now() - new Date().getTimezoneOffset()*60000
+  );
+
+  $("appointmentDate").min =
+    d.toISOString().slice(0,16);
+}
+
+setMinimumAppointmentDate();
+
+$("appointmentDate").addEventListener(
+  "focus",
+  setMinimumAppointmentDate
+);
 
 initialise();
 </script>
