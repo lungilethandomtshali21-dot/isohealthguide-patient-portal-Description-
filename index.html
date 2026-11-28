@@ -3,89 +3,354 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#146b58">
 <title>IsoHealthGuide SA | Patient Portal</title>
 <meta name="description" content="IsoHealthGuide SA patient portal development prototype">
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{
-  --green:#146b58;--dark:#153b35;--mint:#e8f5ee;
-  --bg:#f6f9f7;--border:#dce8e1;--muted:#647771;
+:root {
+  --green:#146b58;
+  --dark:#153b35;
+  --mint:#e8f5ee;
+  --bg:#f6f9f7;
+  --border:#dce8e1;
+  --muted:#647771;
+  --red:#b42318;
 }
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--dark);font-family:system-ui,Arial,sans-serif;line-height:1.6}
-header{position:sticky;top:0;z-index:5;background:white;border-bottom:1px solid var(--border);padding:16px 6%;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{font-size:21px;font-weight:800;letter-spacing:-.6px}
-.brand span{color:#299778}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #69bfa4;outline-offset:2px}
-.btn{border:0;border-radius:10px;background:var(--green);color:white;padding:12px 19px;font-weight:700}
-.btn.secondary{background:white;border:1px solid var(--green);color:var(--green)}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.btn:hover:not(:disabled){filter:brightness(.92)}
-.hero{padding:75px 8%;display:grid;grid-template-columns:1.2fr 1fr;gap:35px;align-items:center;background:linear-gradient(130deg,#e5f5e9,#f8fbf7)}
-h1{font-size:clamp(36px,5vw,62px);line-height:1.12;margin:15px 0}
-h2{font-size:clamp(25px,3vw,36px);line-height:1.2}
-h3{margin:0 0 10px;font-size:20px}
-.eyebrow{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--green)}
-.muted,.small{color:var(--muted)}
-.small{font-size:13px}
-.card{background:white;border:1px solid var(--border);border-radius:17px;padding:25px;box-shadow:0 7px 24px #153b3509}
-.hero-card{background:white;border-radius:22px;padding:32px;box-shadow:0 18px 45px #153b3514}
-.feature{padding:12px 0;border-bottom:1px solid var(--border)}
-.feature:last-child{border:0}
-.feature strong{display:block}
-.feature small{color:var(--muted)}
-.content{max-width:1200px;margin:auto;padding:60px 7%}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.auth{max-width:480px;margin:45px auto;padding:30px}
-label{display:block;font-size:14px;font-weight:700;margin:15px 0 6px}
-input:not([type=checkbox]),select,textarea{display:block;width:100%;padding:12px;border:1px solid #cbdcd3;border-radius:9px;background:white;color:var(--dark)}
-textarea{resize:vertical;min-height:90px}
-form .btn{margin-top:20px}
-.link{background:none;border:0;color:var(--green);text-decoration:underline;font-weight:700;padding:8px 0}
-.dashboard{max-width:1160px;margin:35px auto;padding:0 20px}
-.dashboard-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:22px;align-items:start}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0}
-.stat{background:white;border:1px solid var(--border);border-radius:14px;padding:19px}
-.stat-label{font-size:13px;color:var(--muted);font-weight:700}
-.stat-value{font-size:25px;font-weight:800}
-.stat-note{font-size:12px;color:var(--muted)}
-.notice{background:#fff7e6;border:1px solid #f2dca6;border-radius:10px;padding:15px;font-size:14px}
-.message{padding:12px;background:var(--mint);border-radius:9px;margin:12px 0}
-.message.error{background:#fff0ed;color:#963a2d}
-.appointment{border:1px solid var(--border);border-left:4px solid var(--green);padding:14px;border-radius:10px;margin-top:12px}
-.appointment strong{display:block}
-.pill{display:inline-block;background:var(--mint);color:var(--green);padding:4px 11px;border-radius:100px;font-size:12px;font-weight:800}
-.pill.inactive{background:#f1f3f2;color:#52645e}
-.assistant{margin-top:25px}
-.assistant-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.progress{height:7px;background:#e6eeea;border-radius:100px;overflow:hidden;margin:15px 0}
-.progress-fill{height:100%;background:var(--green);width:0;transition:width .2s}
-.question{font-size:19px;font-weight:750;margin:15px 0}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
-.actions button{flex:1}
-.draft{background:#f2f8f4;border-left:4px solid var(--green);border-radius:10px;padding:15px;margin-top:18px}
-footer{text-align:center;background:var(--dark);color:white;padding:30px;margin-top:60px}
-[hidden]{display:none!important}
-@media(max-width:800px){
-.hero,.dashboard-grid,.cards{grid-template-columns:1fr}
-.hero{padding:45px 6%}
-.stats{grid-template-columns:1fr}
-.auth{margin:20px}
-.card{padding:20px}
-header{padding:14px 5%}
-.brand{font-size:18px}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--dark);
+  font-family:system-ui,Arial,sans-serif;
+  line-height:1.6;
+}
+button,input,select,textarea {font:inherit}
+button {cursor:pointer}
+button:focus-visible,input:focus-visible,
+select:focus-visible,textarea:focus-visible {
+  outline:3px solid #69bfa4;
+  outline-offset:2px;
+}
+header {
+  position:sticky;
+  top:0;
+  z-index:5;
+  background:white;
+  border-bottom:1px solid var(--border);
+  padding:16px 6%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.brand {
+  font-size:21px;
+  font-weight:800;
+  letter-spacing:-.6px;
+}
+.brand span {color:#299778}
+.btn {
+  border:0;
+  border-radius:10px;
+  background:var(--green);
+  color:white;
+  padding:12px 19px;
+  font-weight:700;
+}
+.btn.secondary {
+  background:white;
+  border:1px solid var(--green);
+  color:var(--green);
+}
+.btn:disabled {opacity:.5;cursor:not-allowed}
+.btn:hover:not(:disabled) {filter:brightness(.92)}
+.hero {
+  padding:75px 8%;
+  display:grid;
+  grid-template-columns:1.2fr 1fr;
+  gap:35px;
+  align-items:center;
+  background:linear-gradient(130deg,#e5f5e9,#f8fbf7);
+}
+h1 {
+  font-size:clamp(36px,5vw,62px);
+  line-height:1.12;
+  margin:15px 0;
+}
+h2 {
+  font-size:clamp(25px,3vw,36px);
+  line-height:1.2;
+}
+h3 {margin:0 0 10px;font-size:20px}
+.eyebrow {
+  font-size:12px;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:1.5px;
+  color:var(--green);
+}
+.muted,.small {color:var(--muted)}
+.small {font-size:13px}
+.card {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:25px;
+  box-shadow:0 7px 24px #153b3509;
+}
+.hero-card {
+  background:white;
+  border-radius:22px;
+  padding:32px;
+  box-shadow:0 18px 45px #153b3514;
+}
+.feature {
+  padding:12px 0;
+  border-bottom:1px solid var(--border);
+}
+.feature:last-child {border:0}
+.feature strong {display:block}
+.feature small {color:var(--muted)}
+.content {
+  max-width:1200px;
+  margin:auto;
+  padding:60px 7%;
+}
+.cards {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:18px;
+}
+.auth {
+  max-width:480px;
+  margin:45px auto;
+  padding:30px;
+}
+label {
+  display:block;
+  font-size:14px;
+  font-weight:700;
+  margin:15px 0 6px;
+}
+input:not([type=checkbox]),select,textarea {
+  display:block;
+  width:100%;
+  padding:12px;
+  border:1px solid #cbdcd3;
+  border-radius:9px;
+  background:white;
+  color:var(--dark);
+}
+textarea {resize:vertical;min-height:90px}
+form .btn {margin-top:20px}
+.link {
+  background:none;
+  border:0;
+  color:var(--green);
+  text-decoration:underline;
+  font-weight:700;
+  padding:8px 0;
+}
+.dashboard {
+  max-width:1160px;
+  margin:35px auto;
+  padding:0 20px;
+}
+.dashboard-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+  margin-top:22px;
+  align-items:start;
+}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:14px;
+  margin:22px 0;
+}
+.stat {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:19px;
+}
+.stat-label {
+  font-size:13px;
+  color:var(--muted);
+  font-weight:700;
+}
+.stat-value {font-size:25px;font-weight:800}
+.stat-note {font-size:12px;color:var(--muted)}
+.notice {
+  background:#fff7e6;
+  border:1px solid #f2dca6;
+  border-radius:10px;
+  padding:15px;
+  font-size:14px;
+}
+.message {
+  padding:12px;
+  background:var(--mint);
+  border-radius:9px;
+  margin:12px 0;
+}
+.message.error {
+  background:#fff0ed;
+  color:#963a2d;
+}
+.appointment {
+  border:1px solid var(--border);
+  border-left:4px solid var(--green);
+  padding:14px;
+  border-radius:10px;
+  margin-top:12px;
+}
+.appointment strong {display:block}
+.pill {
+  display:inline-block;
+  background:var(--mint);
+  color:var(--green);
+  padding:4px 11px;
+  border-radius:100px;
+  font-size:12px;
+  font-weight:800;
+}
+.pill.inactive {
+  background:#f1f3f2;
+  color:#52645e;
+}
+.assistant {margin-top:25px}
+.assistant-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.progress {
+  height:7px;
+  background:#e6eeea;
+  border-radius:100px;
+  overflow:hidden;
+  margin:15px 0;
+}
+.progress-fill {
+  height:100%;
+  background:var(--green);
+  width:0;
+  transition:width .2s;
+}
+.question {
+  font-size:19px;
+  font-weight:750;
+  margin:15px 0;
+}
+.actions {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:15px;
+}
+.actions button {flex:1}
+.draft {
+  background:#f2f8f4;
+  border-left:4px solid var(--green);
+  border-radius:10px;
+  padding:15px;
+  margin-top:18px;
+}
+footer {
+  text-align:center;
+  background:var(--dark);
+  color:white;
+  padding:30px;
+  margin-top:60px;
+}
+
+/* Emergency assistance */
+.iso-emergency-button {
+  position:fixed;
+  right:18px;
+  bottom:18px;
+  z-index:9998;
+  background:var(--red);
+  color:white;
+  border:0;
+  border-radius:40px;
+  padding:14px 20px;
+  font-weight:700;
+  box-shadow:0 5px 18px #0003;
+}
+.iso-emergency-panel {
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  background:#0009;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+}
+.iso-emergency-panel.is-open {display:flex}
+.iso-emergency-content {
+  background:white;
+  color:#24352f;
+  width:100%;
+  max-width:440px;
+  max-height:90vh;
+  overflow-y:auto;
+  border-radius:18px;
+  padding:25px;
+}
+.iso-emergency-content h2 {
+  margin-top:0;
+  color:var(--red);
+}
+.iso-emergency-call {
+  display:block;
+  padding:15px;
+  margin:12px 0;
+  border-radius:10px;
+  background:var(--red);
+  color:white;
+  text-align:center;
+  text-decoration:none;
+  font-weight:700;
+}
+.iso-emergency-call.secondary {background:var(--green)}
+.iso-emergency-close {
+  width:100%;
+  padding:12px;
+  border:1px solid #bbc9c2;
+  background:white;
+  border-radius:10px;
+  margin-top:12px;
+}
+@media(max-width:800px) {
+  .hero,.dashboard-grid,.cards {grid-template-columns:1fr}
+  .hero {padding:45px 6%}
+  .stats {grid-template-columns:1fr}
+  .auth {margin:20px}
+  .card {padding:20px}
+  header {padding:14px 5%}
+  .brand {font-size:18px}
 }
 </style>
 </head>
+
 <body>
 
 <header>
   <div class="brand">iso<span>healthguide</span> SA</div>
-  <button id="headerAction" class="btn secondary" type="button">Patient Login</button>
+  <button id="headerAction" class="btn secondary" type="button">
+    Patient Login
+  </button>
 </header>
 
 <main>
@@ -97,25 +362,55 @@ header{padding:14px 5%}
     <div>
       <div class="eyebrow">Healthcare communication made accessible</div>
       <h1>Better health conversations begin here.</h1>
-      <p class="muted">Prepare for consultations, organise appointments and find the words to explain your concerns.</p>
-      <p class="muted">Designed for South Africa. Multilingual support is planned.</p>
-      <button id="getStarted" class="btn" type="button">Get Started</button>
+      <p class="muted">
+        Prepare for consultations, organise appointments and
+        find the words to explain your concerns.
+      </p>
+      <p class="muted">
+        Designed for South Africa. Multilingual support is planned.
+      </p>
+      <button id="getStarted" class="btn" type="button">
+        Get Started
+      </button>
     </div>
+
     <div class="hero-card">
       <h2>Support for your healthcare journey</h2>
-      <div class="feature"><strong>💬 Help Me Say It</strong><small>Prepare a consultation statement in your own words.</small></div>
-      <div class="feature"><strong>📅 Appointment organiser</strong><small>Keep your upcoming appointments together.</small></div>
-      <div class="feature"><strong>🔔 Reminder preferences</strong><small>Choose when you would like reminders.</small></div>
-      <div class="feature"><strong>🌍 Language accessibility</strong><small>Additional languages are in development.</small></div>
+      <div class="feature">
+        <strong>💬 Help Me Say It</strong>
+        <small>Prepare a consultation statement in your own words.</small>
+      </div>
+      <div class="feature">
+        <strong>📅 Appointment organiser</strong>
+        <small>Keep your upcoming appointments together.</small>
+      </div>
+      <div class="feature">
+        <strong>🔔 Reminder preferences</strong>
+        <small>Choose when you would like reminders.</small>
+      </div>
+      <div class="feature">
+        <strong>🌍 Language accessibility</strong>
+        <small>Additional languages are in development.</small>
+      </div>
     </div>
   </section>
+
   <section class="content">
     <div class="eyebrow">Our services</div>
     <h2>Simple tools for better communication</h2>
     <div class="cards">
-      <div class="card"><h3>Explain your concerns</h3><p>Prepare a structured description to review with a healthcare professional.</p></div>
-      <div class="card"><h3>Organise appointments</h3><p>Keep track of future clinic visits.</p></div>
-      <div class="card"><h3>Prepare questions</h3><p>Remember what you want to discuss during a consultation.</p></div>
+      <div class="card">
+        <h3>Explain your concerns</h3>
+        <p>Prepare a structured description to review with a healthcare professional.</p>
+      </div>
+      <div class="card">
+        <h3>Organise appointments</h3>
+        <p>Keep track of future clinic visits.</p>
+      </div>
+      <div class="card">
+        <h3>Prepare questions</h3>
+        <p>Remember what you want to discuss during a consultation.</p>
+      </div>
     </div>
   </section>
 </div>
@@ -124,20 +419,34 @@ header{padding:14px 5%}
 <section id="authView" class="card auth" hidden>
   <div class="eyebrow">Patient access</div>
   <h2 id="authTitle">Create an account</h2>
+
   <form id="authForm">
     <div id="nameField">
       <label for="fullName">Full name</label>
       <input id="fullName" autocomplete="name" maxlength="120">
     </div>
+
     <label for="email">Email address</label>
     <input id="email" type="email" autocomplete="email" required>
+
     <label for="password">Password</label>
-    <input id="password" type="password" minlength="12" autocomplete="new-password" required>
-    <button id="authSubmit" class="btn" type="submit">Create account</button>
+    <input id="password" type="password" minlength="12"
+           autocomplete="new-password" required>
+
+    <button id="authSubmit" class="btn" type="submit">
+      Create account
+    </button>
   </form>
+
   <p id="authMessage" role="status"></p>
-  <button id="switchAuth" class="link" type="button">Already have an account? Sign in</button>
-  <p class="small">Development environment only. Use fictional information and test accounts.</p>
+
+  <button id="switchAuth" class="link" type="button">
+    Already have an account? Sign in
+  </button>
+
+  <p class="small">
+    Development environment only. Use fictional information and test accounts.
+  </p>
 </section>
 
 <!-- PATIENT DASHBOARD -->
@@ -145,8 +454,11 @@ header{padding:14px 5%}
   <div class="eyebrow">Patient portal</div>
   <h2>Your health, organised.</h2>
   <p id="accountEmail" class="muted"></p>
+
   <div class="notice">
-    Development prototype. Use fictional information only. This is not an emergency, diagnostic or clinical booking service. WhatsApp reminder delivery is not active.
+    Development prototype. Use fictional information only.
+    This is not an emergency, diagnostic or clinical booking service.
+    WhatsApp reminder delivery is not active.
   </div>
 
   <div class="stats">
@@ -155,27 +467,38 @@ header{padding:14px 5%}
       <div id="upcomingCount" class="stat-value">—</div>
       <div class="stat-note">Scheduled or confirmed</div>
     </div>
+
     <div class="stat">
       <div class="stat-label">Next appointment</div>
       <div id="nextAppointment" class="stat-value" style="font-size:19px">—</div>
       <div class="stat-note">Your local time</div>
     </div>
+
     <div class="stat">
       <div class="stat-label">WhatsApp preference</div>
-      <div id="consentSummary" class="stat-value" style="font-size:19px">Checking...</div>
+      <div id="consentSummary" class="stat-value" style="font-size:19px">
+        Checking...
+      </div>
       <div class="stat-note">Delivery not active</div>
     </div>
   </div>
 
   <div class="dashboard-grid">
+
     <div class="card">
       <h3>Add an appointment</h3>
-      <p class="small">For testing only. This does not book a clinic visit.</p>
+      <p class="small">
+        For testing only. This does not book a clinic visit.
+      </p>
+
       <form id="appointmentForm">
         <label for="clinicName">Clinic or facility</label>
-        <input id="clinicName" maxlength="150" placeholder="Example Test Clinic" required>
+        <input id="clinicName" maxlength="150"
+               placeholder="Example Test Clinic" required>
+
         <label for="appointmentDate">Date and time</label>
         <input id="appointmentDate" type="datetime-local" required>
+
         <label for="reminderHours">Reminder preference</label>
         <select id="reminderHours">
           <option value="24">24 hours before</option>
@@ -184,15 +507,19 @@ header{padding:14px 5%}
           <option value="2">2 hours before</option>
           <option value="0">No reminder</option>
         </select>
+
         <p class="small">Reminders are not yet being delivered.</p>
         <button class="btn" type="submit">Save appointment</button>
       </form>
+
       <p id="appointmentMessage" role="status"></p>
     </div>
 
     <div class="card">
       <h3>Upcoming appointments</h3>
-      <p class="small">Personal planning entries, not clinic-confirmed bookings.</p>
+      <p class="small">
+        Personal planning entries, not clinic-confirmed bookings.
+      </p>
       <div id="appointmentList" aria-live="polite">Loading...</div>
     </div>
 
@@ -208,22 +535,40 @@ header{padding:14px 5%}
 
     <div class="card">
       <h3>WhatsApp reminder preferences</h3>
-      <p class="muted">Choose whether you wish to receive appointment reminders when WhatsApp integration becomes available.</p>
-      <p><strong>Current status:</strong> <span id="consentStatus" class="pill inactive">Checking...</span></p>
+      <p class="muted">
+        Choose whether you wish to receive appointment reminders
+        when WhatsApp integration becomes available.
+      </p>
+
+      <p>
+        <strong>Current status:</strong>
+        <span id="consentStatus" class="pill inactive">Checking...</span>
+      </p>
+
       <label style="display:flex;align-items:flex-start;gap:10px">
-        <input id="dashboardWhatsappConsent" type="checkbox" style="margin-top:5px">
-        <span>I agree to receive appointment reminders through WhatsApp when the service becomes available. I can withdraw consent.</span>
+        <input id="dashboardWhatsappConsent" type="checkbox"
+               style="margin-top:5px">
+        <span>
+          I agree to receive appointment reminders through WhatsApp
+          when the service becomes available. I can withdraw consent.
+        </span>
       </label>
+
       <div class="actions">
-        <button id="saveWhatsappConsent" class="btn" type="button">Save Preference</button>
-        <button id="withdrawWhatsappConsent" class="btn secondary" type="button">Withdraw Consent</button>
+        <button id="saveWhatsappConsent" class="btn" type="button">
+          Save Preference
+        </button>
+        <button id="withdrawWhatsappConsent" class="btn secondary" type="button">
+          Withdraw Consent
+        </button>
       </div>
+
       <p id="consentMessage" role="status"></p>
       <p class="small">No WhatsApp messages are sent by this prototype.</p>
     </div>
   </div>
 
-  <!-- PHASE 3 ASSISTANT -->
+  <!-- GUIDED CONSULTATION -->
   <section class="card assistant" id="healthAssistant">
     <div class="assistant-head">
       <div>
@@ -235,8 +580,8 @@ header{padding:14px 5%}
 
     <p class="muted">
       Practise describing a concern and prepare a consultation summary.
-      This is a structured drafting prototype, not a medical AI or diagnosis service.
-      Use fictional examples only.
+      This is a structured drafting prototype, not a medical AI
+      or diagnosis service. Use fictional examples only.
     </p>
 
     <div class="progress" aria-hidden="true">
@@ -247,29 +592,49 @@ header{padding:14px 5%}
 
     <div id="conversationInputArea">
       <label for="conversationAnswer">Your answer</label>
-      <textarea id="conversationAnswer" maxlength="600" rows="3" placeholder="Explain in your own words, or say I'm not sure"></textarea>
+      <textarea id="conversationAnswer" maxlength="600" rows="3"
+        placeholder="Explain in your own words, or say I'm not sure"></textarea>
     </div>
 
     <div class="actions">
-      <button id="conversationNext" class="btn" type="button">Next question</button>
-      <button id="conversationSkip" class="btn secondary" type="button">I'm not sure</button>
-      <button id="conversationReset" class="btn secondary" type="button">Start over</button>
+      <button id="conversationNext" class="btn" type="button">
+        Next question
+      </button>
+      <button id="conversationSkip" class="btn secondary" type="button">
+        I'm not sure
+      </button>
+      <button id="conversationReset" class="btn secondary" type="button">
+        Start over
+      </button>
     </div>
 
     <div id="conversationResult" class="draft" hidden>
       <h3>Your consultation draft</h3>
-      <p class="small">Read and edit the draft before sharing it with a healthcare professional.</p>
+      <p class="small">
+        Read and edit the draft before sharing it with a healthcare professional.
+      </p>
+
       <label for="consultationDraft">Editable summary</label>
       <textarea id="consultationDraft" rows="12"></textarea>
+
       <div class="actions">
-        <button id="copyConsultationDraft" class="btn" type="button">Copy draft</button>
-        <button id="downloadConsultationDraft" class="btn secondary" type="button">Download .txt</button>
+        <button id="copyConsultationDraft" class="btn" type="button">
+          Copy draft
+        </button>
+        <button id="downloadConsultationDraft" class="btn secondary" type="button">
+          Download .txt
+        </button>
       </div>
-      <p class="small">This document contains patient-provided information only. It is not a diagnosis or medical assessment.</p>
+
+      <p class="small">
+        This document contains patient-provided information only.
+        It is not a diagnosis or medical assessment.
+      </p>
     </div>
 
     <p class="notice" style="margin-top:20px">
-      If symptoms may be severe or urgent, seek medical assistance rather than using this prototype. It does not reliably detect emergencies.
+      If symptoms may be severe or urgent, seek medical assistance
+      rather than using this prototype. It does not reliably detect emergencies.
     </p>
   </section>
 </section>
@@ -281,229 +646,315 @@ header{padding:14px 5%}
   <small>Development prototype · Not an emergency or diagnostic service</small>
 </footer>
 
+<!-- EMERGENCY BUTTON -->
+<button id="isoEmergencyOpen"
+        class="iso-emergency-button"
+        type="button"
+        aria-haspopup="dialog"
+        aria-controls="isoEmergencyPanel">
+  Emergency Help
+</button>
+
+<!-- EMERGENCY PANEL -->
+<div id="isoEmergencyPanel"
+     class="iso-emergency-panel"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="isoEmergencyTitle"
+     aria-hidden="true">
+
+  <div class="iso-emergency-content">
+    <h2 id="isoEmergencyTitle">Emergency Assistance</h2>
+
+    <p>
+      If you or someone else may be experiencing a medical emergency,
+      contact emergency services immediately.
+    </p>
+
+    <a class="iso-emergency-call" href="tel:112">
+      Call 112 — Mobile Emergency
+    </a>
+
+    <a class="iso-emergency-call secondary" href="tel:10177">
+      Call 10177 — Ambulance
+    </a>
+
+    <p>
+      Tell the emergency operator your location, nearby landmarks
+      and what is happening. Follow their instructions.
+    </p>
+
+    <p class="small">
+      IsoHealthGuide does not dispatch ambulances or monitor emergency calls.
+      Calling depends on your device and phone service.
+    </p>
+
+    <button id="isoEmergencyClose"
+            class="iso-emergency-close"
+            type="button">
+      Close
+    </button>
+  </div>
+</div>
+
 <script>
 "use strict";
 
 // PUBLIC SUPABASE CONFIGURATION
-// Never place a service_role key or other secret here.
-const SUPABASE_URL="https://okgthmbbvpsrjovvmwib.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY="sb_publishable_4CRZMDFAZ2sq0mPdQomphA_eNB-sfN-";
+// Never put secret or service_role keys in this file.
+const SUPABASE_URL =
+  "https://okgthmbbvpsrjovvmwib.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_4CRZMDFAZ2sq0mPdQomphA_eNB-sfN-";
 
-const db=window.supabase.createClient(
-  SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY
-);
-const $=id=>document.getElementById(id);
-let currentUser=null;
-let authMode="signup";
+const $ = id => document.getElementById(id);
 
-function showView(view){
-  ["homeView","authView","dashboardView"].forEach(id=>{
-    $(id).hidden=id!==view;
+let db = null;
+let currentUser = null;
+let authMode = "signup";
+
+// VIEW MANAGEMENT
+function showView(view) {
+  ["homeView","authView","dashboardView"].forEach(id => {
+    $(id).hidden = id !== view;
   });
-  $("headerAction").textContent=
-    view==="dashboardView"?"Sign Out":
-    view==="authView"?"Home":"Patient Login";
+
+  $("headerAction").textContent =
+    view === "dashboardView" ? "Sign Out" :
+    view === "authView" ? "Home" : "Patient Login";
 }
 
-function message(id,text,isError=false){
-  const el=$(id);
-  el.textContent=text;
-  el.className=isError?"message error":"message";
+function message(id,text,isError=false) {
+  const el = $(id);
+  el.textContent = text;
+  el.className = isError ? "message error" : "message";
 }
 
-function setAuthMode(mode){
-  authMode=mode;
-  const signup=mode==="signup";
-  $("authTitle").textContent=signup?"Create an account":"Welcome back";
-  $("authSubmit").textContent=signup?"Create account":"Sign in";
-  $("nameField").hidden=!signup;
-  $("password").autocomplete=signup?"new-password":"current-password";
-  $("switchAuth").textContent=signup?
-    "Already have an account? Sign in":
-    "New here? Create an account";
-  $("authMessage").textContent="";
+function setAuthMode(mode) {
+  authMode = mode;
+  const signup = mode === "signup";
+
+  $("authTitle").textContent =
+    signup ? "Create an account" : "Welcome back";
+  $("authSubmit").textContent =
+    signup ? "Create account" : "Sign in";
+  $("nameField").hidden = !signup;
+  $("password").autocomplete =
+    signup ? "new-password" : "current-password";
+  $("switchAuth").textContent =
+    signup ? "Already have an account? Sign in" :
+             "New here? Create an account";
+  $("authMessage").textContent = "";
 }
 
-$("getStarted").addEventListener("click",()=>{
+$("getStarted").addEventListener("click", () => {
   setAuthMode("signup");
   showView("authView");
 });
 
-$("switchAuth").addEventListener("click",()=>{
-  setAuthMode(authMode==="signup"?"signin":"signup");
+$("switchAuth").addEventListener("click", () => {
+  setAuthMode(authMode === "signup" ? "signin" : "signup");
 });
 
-$("headerAction").addEventListener("click",async()=>{
-  if(!$("dashboardView").hidden){
-    const {error}=await db.auth.signOut();
-    if(error){
+$("headerAction").addEventListener("click", async () => {
+  if (!$("dashboardView").hidden) {
+    if (!db) return;
+    const {error} = await db.auth.signOut();
+
+    if (error) {
       message("statusMessage",error.message,true);
       return;
     }
-    currentUser=null;
+
+    currentUser = null;
     showView("homeView");
-  }else if(!$("authView").hidden){
+  } else if (!$("authView").hidden) {
     showView("homeView");
-  }else{
+  } else {
     setAuthMode("signin");
     showView("authView");
   }
 });
 
-// REGISTRATION AND LOGIN
-$("authForm").addEventListener("submit",async event=>{
+// AUTHENTICATION
+$("authForm").addEventListener("submit",async event => {
   event.preventDefault();
-  const email=$("email").value.trim();
-  const password=$("password").value;
-  $("authSubmit").disabled=true;
 
-  try{
-    if(authMode==="signup"){
-      const {error}=await db.auth.signUp({
-        email,password,
+  if (!db) {
+    message("authMessage","Connection unavailable. Please try again later.",true);
+    return;
+  }
+
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  $("authSubmit").disabled = true;
+
+  try {
+    if (authMode === "signup") {
+      const {error} = await db.auth.signUp({
+        email,
+        password,
         options:{
-          emailRedirectTo:window.location.origin+window.location.pathname
+          emailRedirectTo:window.location.origin + window.location.pathname
         }
       });
-      if(error)throw error;
+
+      if (error) throw error;
+
       message("authMessage",
         "Registration request received. Check your email for a confirmation link if required.");
-    }else{
-      const {error}=await db.auth.signInWithPassword({email,password});
-      if(error)throw error;
+    } else {
+      const {error} = await db.auth.signInWithPassword({email,password});
+      if (error) throw error;
       await loadSession();
     }
-  }catch(error){
+  } catch(error) {
     message("authMessage",error.message,true);
-  }finally{
-    $("authSubmit").disabled=false;
+  } finally {
+    $("authSubmit").disabled = false;
   }
 });
 
-async function loadSession(){
-  const {data,error}=await db.auth.getUser();
-  if(error||!data.user){
-    currentUser=null;
+async function loadSession() {
+  const {data,error} = await db.auth.getUser();
+
+  if (error || !data.user) {
+    currentUser = null;
     showView("homeView");
     return;
   }
-  currentUser=data.user;
-  $("accountEmail").textContent=currentUser.email||"";
+
+  currentUser = data.user;
+  $("accountEmail").textContent = currentUser.email || "";
   showView("dashboardView");
+
   await loadAppointments();
-  try{
+
+  try {
     await loadWhatsappConsent();
-  }catch(error){
+  } catch(error) {
     console.warn("Consent status could not be loaded.");
   }
 }
 
 // APPOINTMENTS
-$("appointmentForm").addEventListener("submit",async event=>{
+$("appointmentForm").addEventListener("submit",async event => {
   event.preventDefault();
-  if(!currentUser)return;
+  if (!currentUser || !db) return;
 
-  const clinic=$("clinicName").value.trim();
-  const dateInput=$("appointmentDate").value;
-  const hours=Number($("reminderHours").value);
-  const date=new Date(dateInput);
+  const clinic = $("clinicName").value.trim();
+  const dateInput = $("appointmentDate").value;
+  const hours = Number($("reminderHours").value);
+  const date = new Date(dateInput);
 
-  if(!clinic||!dateInput||Number.isNaN(date.getTime())){
+  if (!clinic || !dateInput || Number.isNaN(date.getTime())) {
     message("appointmentMessage","Enter a valid appointment.",true);
     return;
   }
-  if(date<=new Date()){
+
+  if (date <= new Date()) {
     message("appointmentMessage","Please select a future appointment.",true);
     return;
   }
 
-  const button=$("appointmentForm").querySelector('button[type="submit"]');
-  button.disabled=true;
-  try{
-    const {error}=await db.from("appointments").insert({
+  const button =
+    $("appointmentForm").querySelector('button[type="submit"]');
+  button.disabled = true;
+
+  try {
+    const {error} = await db.from("appointments").insert({
       patient_id:currentUser.id,
       clinic_name:clinic,
       appointment_date:date.toISOString(),
-      reminder_enabled:hours>0,
-      reminder_hours_before:hours||24,
+      reminder_enabled:hours > 0,
+      reminder_hours_before:hours || 24,
       status:"scheduled"
     });
-    if(error)throw error;
+
+    if (error) throw error;
+
     message("appointmentMessage","Test appointment saved successfully.");
     $("appointmentForm").reset();
     await loadAppointments();
-  }catch(error){
+  } catch(error) {
     message("appointmentMessage",error.message,true);
-  }finally{
-    button.disabled=false;
+  } finally {
+    button.disabled = false;
   }
 });
 
-async function loadAppointments(){
-  if(!currentUser)return;
-  const list=$("appointmentList");
-  list.textContent="Loading...";
+async function loadAppointments() {
+  if (!currentUser || !db) return;
 
-  const {data,error}=await db.from("appointments")
+  const list = $("appointmentList");
+  list.textContent = "Loading...";
+
+  const {data,error} = await db.from("appointments")
     .select("id,clinic_name,appointment_date,status,reminder_enabled,reminder_hours_before")
     .eq("patient_id",currentUser.id)
     .in("status",["scheduled","confirmed"])
     .gte("appointment_date",new Date().toISOString())
     .order("appointment_date",{ascending:true});
 
-  if(error){
-    list.textContent="Unable to load appointments: "+error.message;
-    $("upcomingCount").textContent="—";
-    $("nextAppointment").textContent="Unavailable";
+  if (error) {
+    list.textContent = "Unable to load appointments: " + error.message;
+    $("upcomingCount").textContent = "—";
+    $("nextAppointment").textContent = "Unavailable";
     return;
   }
 
   list.replaceChildren();
-  $("upcomingCount").textContent=String((data||[]).length);
-  $("nextAppointment").textContent=data?.length?
+  $("upcomingCount").textContent = String((data || []).length);
+
+  $("nextAppointment").textContent = data?.length ?
     new Date(data[0].appointment_date).toLocaleString("en-ZA",{
       dateStyle:"medium",timeStyle:"short"
-    }):"None planned";
+    }) : "None planned";
 
-  if(!data?.length){
-    list.textContent="No upcoming appointments.";
+  if (!data?.length) {
+    list.textContent = "No upcoming appointments.";
     return;
   }
 
-  data.forEach(item=>{
-    const card=document.createElement("div");
-    card.className="appointment";
+  data.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "appointment";
 
-    const title=document.createElement("strong");
-    title.textContent=item.clinic_name;
+    const title = document.createElement("strong");
+    title.textContent = item.clinic_name;
 
-    const date=document.createElement("div");
-    date.textContent=new Date(item.appointment_date)
-      .toLocaleString("en-ZA",{dateStyle:"medium",timeStyle:"short"});
+    const date = document.createElement("div");
+    date.textContent = new Date(item.appointment_date)
+      .toLocaleString("en-ZA",{
+        dateStyle:"medium",timeStyle:"short"
+      });
 
-    const reminder=document.createElement("p");
-    reminder.className="small";
-    reminder.textContent=item.reminder_enabled?
-      "Reminder preference: "+item.reminder_hours_before+" hours before":
+    const reminder = document.createElement("p");
+    reminder.className = "small";
+    reminder.textContent = item.reminder_enabled ?
+      "Reminder preference: " + item.reminder_hours_before + " hours before" :
       "No reminder selected";
 
-    const cancel=document.createElement("button");
-    cancel.type="button";
-    cancel.className="link";
-    cancel.textContent="Cancel appointment entry";
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "link";
+    cancel.textContent = "Cancel appointment entry";
 
-    cancel.addEventListener("click",async()=>{
-      if(!confirm("Remove this appointment entry from your upcoming list?"))return;
-      cancel.disabled=true;
-      const {error}=await db.from("appointments")
+    cancel.addEventListener("click",async () => {
+      if (!confirm("Remove this appointment entry from your upcoming list?"))
+        return;
+
+      cancel.disabled = true;
+
+      const {error} = await db.from("appointments")
         .update({status:"cancelled"})
         .eq("id",item.id)
         .eq("patient_id",currentUser.id);
 
-      if(error){
+      if (error) {
         message("statusMessage",error.message,true);
-        cancel.disabled=false;
-      }else{
+        cancel.disabled = false;
+      } else {
         await loadAppointments();
       }
     });
@@ -514,57 +965,101 @@ async function loadAppointments(){
 }
 
 // WHATSAPP CONSENT
-async function loadWhatsappConsent(){
-  if(!currentUser)return;
-  const {data,error}=await db.from("patient_whatsapp_consents")
+async function loadWhatsappConsent() {
+  if (!currentUser || !db) return;
+
+  const {data,error} = await db.from("patient_whatsapp_consents")
     .select("consent_given")
     .eq("patient_id",currentUser.id)
     .maybeSingle();
 
-  if(error){
-    $("consentStatus").textContent="Unable to load";
-    $("consentSummary").textContent="Unavailable";
+  if (error) {
+    $("consentStatus").textContent = "Unable to load";
+    $("consentSummary").textContent = "Unavailable";
     throw error;
   }
 
-  const consent=data?.consent_given===true;
-  $("dashboardWhatsappConsent").checked=consent;
-  $("consentStatus").textContent=consent?"Consent recorded":"Not consented";
-  $("consentStatus").className=consent?"pill":"pill inactive";
-  $("consentSummary").textContent=consent?"Opted in":"Not opted in";
+  const consent = data?.consent_given === true;
+
+  $("dashboardWhatsappConsent").checked = consent;
+  $("consentStatus").textContent =
+    consent ? "Consent recorded" : "Not consented";
+  $("consentStatus").className =
+    consent ? "pill" : "pill inactive";
+  $("consentSummary").textContent =
+    consent ? "Opted in" : "Not opted in";
 }
 
-async function saveConsent(value){
-  if(!currentUser)return;
-  const save=$("saveWhatsappConsent");
-  const withdraw=$("withdrawWhatsappConsent");
-  save.disabled=true;
-  withdraw.disabled=true;
+async function saveConsent(value) {
+  if (!currentUser || !db) return;
 
-  try{
-    const {error}=await db.rpc("set_my_whatsapp_consent",{
+  const save = $("saveWhatsappConsent");
+  const withdraw = $("withdrawWhatsappConsent");
+  save.disabled = true;
+  withdraw.disabled = true;
+
+  try {
+    const {error} = await db.rpc("set_my_whatsapp_consent",{
       p_consent:value
     });
-    if(error)throw error;
+
+    if (error) throw error;
+
     await loadWhatsappConsent();
-    message("consentMessage",value?
-      "Your WhatsApp consent preference has been saved.":
+
+    message("consentMessage",value ?
+      "Your WhatsApp consent preference has been saved." :
       "Your WhatsApp consent has been withdrawn.");
-  }catch(error){
+  } catch(error) {
     message("consentMessage",error.message,true);
-  }finally{
-    save.disabled=false;
-    withdraw.disabled=false;
+  } finally {
+    save.disabled = false;
+    withdraw.disabled = false;
   }
 }
 
-$("saveWhatsappConsent").addEventListener("click",()=>{
+$("saveWhatsappConsent").addEventListener("click",() => {
   saveConsent($("dashboardWhatsappConsent").checked);
 });
-$("withdrawWhatsappConsent").addEventListener("click",()=>{
+
+$("withdrawWhatsappConsent").addEventListener("click",() => {
   saveConsent(false);
 });
 
+// EMERGENCY PANEL
+const emergencyPanel = $("isoEmergencyPanel");
+const emergencyOpen = $("isoEmergencyOpen");
+const emergencyClose = $("isoEmergencyClose");
+
+function openEmergency() {
+  emergencyPanel.classList.add("is-open");
+  emergencyPanel.setAttribute("aria-hidden","false");
+  emergencyClose.focus();
+}
+
+function closeEmergency() {
+  emergencyPanel.classList.remove("is-open");
+  emergencyPanel.setAttribute("aria-hidden","true");
+  emergencyOpen.focus();
+}
+
+emergencyOpen.addEventListener("click",openEmergency);
+emergencyClose.addEventListener("click",closeEmergency);
+
+emergencyPanel.addEventListener("click",event => {
+  if (event.target === emergencyPanel) closeEmergency();
+});
+
+document.addEventListener("keydown",event => {
+  if (event.key === "Escape" &&
+      emergencyPanel.classList.contains("is-open")) {
+    closeEmergency();
+  }
+});
+
+// EXPERIMENTAL EMERGENCY KEYWORD WARNING
+// This is NOT validated clinical screening.
+// It may miss emergencies or trigger incorrectly.
 const emergencyPatterns = [
   /\b(can'?t|cannot|unable to)\s+(breathe|breath)\b/i,
   /\b(struggling to breathe|severe difficulty breathing)\b/i,
@@ -598,14 +1093,12 @@ function checkEmergencyWarning(text) {
     "Please seek emergency medical assistance now. " +
     "Do not wait for this assistant.";
 
-  $("isoEmergencyOpen").click();
-
+  openEmergency();
   return true;
 }
 
-// PHASE 3: GUIDED CONSULTATION DRAFT
-// No AI API calls, database writes or automatic clinical decisions.
-const conversationQuestions=[
+// GUIDED CONSULTATION
+const conversationQuestions = [
   {
     prompt:"What would you like the healthcare professional to understand?",
     label:"Main concern"
@@ -632,45 +1125,46 @@ const conversationQuestions=[
   }
 ];
 
-let conversationIndex=0;
-let conversationResponses=[];
+let conversationIndex = 0;
+let conversationResponses = [];
 
-function renderConversation(){
-  const finished=conversationIndex>=conversationQuestions.length;
-  $("conversationProgress").style.width=
-    (Math.min(conversationIndex,conversationQuestions.length)/
-      conversationQuestions.length*100)+"%";
+function renderConversation() {
+  const finished =
+    conversationIndex >= conversationQuestions.length;
 
-  $("conversationInputArea").hidden=finished;
-  $("conversationNext").hidden=finished;
-  $("conversationSkip").hidden=finished;
-  $("conversationResult").hidden=!finished;
+  $("conversationProgress").style.width =
+    (Math.min(conversationIndex,conversationQuestions.length) /
+      conversationQuestions.length * 100) + "%";
 
-  if(!finished){
-    $("conversationStep").textContent=
-      "Question "+(conversationIndex+1)+" of "+
-      conversationQuestions.length+": "+
+  $("conversationInputArea").hidden = finished;
+  $("conversationNext").hidden = finished;
+  $("conversationSkip").hidden = finished;
+  $("conversationResult").hidden = !finished;
+
+  if (!finished) {
+    $("conversationStep").textContent =
+      "Question " + (conversationIndex + 1) + " of " +
+      conversationQuestions.length + ": " +
       conversationQuestions[conversationIndex].prompt;
     return;
   }
 
-  $("conversationStep").textContent=
+  $("conversationStep").textContent =
     "Your draft is ready. Review and edit it before sharing.";
 
-  const lines=[
+  const lines = [
     "CONSULTATION PREPARATION — PATIENT DRAFT",
     "",
-    ...conversationQuestions.flatMap((question,index)=>[
-      question.label+":",
-      conversationResponses[index]||"Not provided",
+    ...conversationQuestions.flatMap((question,index) => [
+      question.label + ":",
+      conversationResponses[index] || "Not provided",
       ""
     ]),
     "Please help me understand my concerns and next steps."
   ];
 
-  $("consultationDraft").value=lines.join("\n");
+  $("consultationDraft").value = lines.join("\n");
 }
-
 
 function advanceConversation(value) {
   if (emergencyGuardTriggered) return;
@@ -685,83 +1179,96 @@ function advanceConversation(value) {
   renderConversation();
 }
 
-  conversationResponses.push(value.trim()||"Not sure");
-  conversationIndex++;
-  $("conversationAnswer").value="";
-  renderConversation();
-}
-
-$("conversationNext").addEventListener("click",()=>{
+$("conversationNext").addEventListener("click",() => {
   advanceConversation($("conversationAnswer").value);
 });
 
-$("conversationSkip").addEventListener("click",()=>{
+$("conversationSkip").addEventListener("click",() => {
   advanceConversation("Not sure");
 });
 
-$("conversationReset").addEventListener("click",()=>{
+$("conversationReset").addEventListener("click",() => {
   emergencyGuardTriggered = false;
-  conversationIndex=0;
-  conversationResponses=[];
-  $("conversationAnswer").value="";
-  $("consultationDraft").value="";
+  conversationIndex = 0;
+  conversationResponses = [];
+  $("conversationAnswer").value = "";
+  $("consultationDraft").value = "";
   renderConversation();
 });
 
-$("copyConsultationDraft").addEventListener("click",async()=>{
-  try{
-    await navigator.clipboard.writeText($("consultationDraft").value);
+$("copyConsultationDraft").addEventListener("click",async () => {
+  try {
+    await navigator.clipboard.writeText(
+      $("consultationDraft").value
+    );
     alert("Draft copied.");
-  }catch(error){
+  } catch(error) {
     $("consultationDraft").select();
     alert("Select and copy the highlighted draft.");
   }
 });
 
-$("downloadConsultationDraft").addEventListener("click",()=>{
-  const blob=new Blob(
+$("downloadConsultationDraft").addEventListener("click",() => {
+  const blob = new Blob(
     [$("consultationDraft").value],
     {type:"text/plain;charset=utf-8"}
   );
-  const url=URL.createObjectURL(blob);
-  const link=document.createElement("a");
-  link.href=url;
-  link.download="isohealthguide-consultation-draft.txt";
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "isohealthguide-consultation-draft.txt";
   link.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
+
+  setTimeout(() => URL.revokeObjectURL(url),1000);
 });
 
 renderConversation();
 
 // APPLICATION INITIALISATION
-function setMinimumAppointmentDate(){
-  const now=new Date();
-  const local=new Date(now.getTime()-now.getTimezoneOffset()*60000);
-  $("appointmentDate").min=local.toISOString().slice(0,16);
+function setMinimumAppointmentDate() {
+  const now = new Date();
+  const local = new Date(
+    now.getTime() - now.getTimezoneOffset() * 60000
+  );
+  $("appointmentDate").min = local.toISOString().slice(0,16);
 }
 
-async function initialise(){
+async function initialise() {
   setMinimumAppointmentDate();
 
   $("appointmentDate").addEventListener(
     "focus",setMinimumAppointmentDate
   );
 
-  try{
-    const {data,error}=await db.auth.getSession();
-    if(error)throw error;
-    if(data.session)await loadSession();
-  }catch(error){
+  if (!window.supabase) {
     message("statusMessage",
-      "Unable to initialise the patient session: "+error.message,true);
+      "Unable to load the connection library. Check your internet connection.",
+      true);
+    return;
   }
 
-  db.auth.onAuthStateChange((event,session)=>{
-    if(event==="SIGNED_OUT"){
-      currentUser=null;
+  db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
+
+  try {
+    const {data,error} = await db.auth.getSession();
+    if (error) throw error;
+    if (data.session) await loadSession();
+  } catch(error) {
+    message("statusMessage",
+      "Unable to initialise the patient session: " + error.message,
+      true);
+  }
+
+  db.auth.onAuthStateChange((event,session) => {
+    if (event === "SIGNED_OUT") {
+      currentUser = null;
       showView("homeView");
-    }else if(event==="SIGNED_IN"&&session){
-      setTimeout(()=>loadSession().catch(console.error),0);
+    } else if (event === "SIGNED_IN" && session) {
+      setTimeout(() => loadSession().catch(console.error),0);
     }
   });
 }
@@ -769,183 +1276,5 @@ async function initialise(){
 initialise();
 </script>
 
-<!-- ISOHEALTHGUIDE EMERGENCY ASSISTANCE -->
-<style>
-  .iso-emergency-button {
-    position: fixed;
-    right: 18px;
-    bottom: 18px;
-    z-index: 9998;
-    background: #b42318;
-    color: white;
-    border: none;
-    border-radius: 40px;
-    padding: 14px 20px;
-    font: 700 15px system-ui, sans-serif;
-    box-shadow: 0 5px 18px #0003;
-    cursor: pointer;
-  }
-
-  .iso-emergency-panel {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    background: #0009;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    font-family: system-ui, sans-serif;
-  }
-
-  .iso-emergency-panel.is-open {
-    display: flex;
-  }
-
-  .iso-emergency-content {
-    background: white;
-    color: #24352f;
-    width: 100%;
-    max-width: 440px;
-    max-height: 90vh;
-    overflow-y: auto;
-    border-radius: 18px;
-    padding: 25px;
-  }
-
-  .iso-emergency-content h2 {
-    margin-top: 0;
-    color: #b42318;
-  }
-
-  .iso-emergency-call {
-    display: block;
-    padding: 15px;
-    margin: 12px 0;
-    border-radius: 10px;
-    background: #b42318;
-    color: white;
-    text-align: center;
-    text-decoration: none;
-    font-weight: 700;
-  }
-
-  .iso-emergency-call.secondary {
-    background: #146b58;
-  }
-
-  .iso-emergency-close {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #bbc9c2;
-    background: white;
-    border-radius: 10px;
-    cursor: pointer;
-    margin-top: 12px;
-  }
-
-  .iso-emergency-content p {
-    line-height: 1.6;
-  }
-</style>
-
-<button
-  id="isoEmergencyOpen"
-  class="iso-emergency-button"
-  type="button"
-  aria-haspopup="dialog"
-  aria-controls="isoEmergencyPanel"
->
-  Emergency Help
-</button>
-
-<div
-  id="isoEmergencyPanel"
-  class="iso-emergency-panel"
-  role="dialog"
-  aria-modal="true"
-  aria-labelledby="isoEmergencyTitle"
-  aria-hidden="true"
->
-  <div class="iso-emergency-content">
-    <h2 id="isoEmergencyTitle">Emergency Assistance</h2>
-
-    <p>
-      If you or someone else may be experiencing
-      a medical emergency, contact emergency
-      services immediately.
-    </p>
-
-    <a class="iso-emergency-call" href="tel:112">
-      Call 112 — Mobile Emergency
-    </a>
-
-    <a class="iso-emergency-call secondary" href="tel:10177">
-      Call 10177 — Ambulance
-    </a>
-
-    <p>
-      Tell the emergency operator your location,
-      nearby landmarks and what is happening.
-      Follow their instructions.
-    </p>
-
-    <p style="font-size:13px;color:#647771">
-      IsoHealthGuide does not dispatch ambulances
-      or monitor emergency calls.
-      Calling depends on your device and phone service.
-    </p>
-
-    <button
-      id="isoEmergencyClose"
-      class="iso-emergency-close"
-      type="button"
-    >
-      Close
-    </button>
-  </div>
-</div>
-
-<script>
-(function () {
-  const openButton =
-    document.getElementById("isoEmergencyOpen");
-
-  const panel =
-    document.getElementById("isoEmergencyPanel");
-
-  const closeButton =
-    document.getElementById("isoEmergencyClose");
-
-  function openEmergency() {
-    panel.classList.add("is-open");
-    panel.setAttribute("aria-hidden", "false");
-    closeButton.focus();
-  }
-
-  function closeEmergency() {
-    panel.classList.remove("is-open");
-    panel.setAttribute("aria-hidden", "true");
-    openButton.focus();
-  }
-
-  openButton.addEventListener("click", openEmergency);
-  closeButton.addEventListener("click", closeEmergency);
-
-  panel.addEventListener("click", function (event) {
-    if (event.target === panel) {
-      closeEmergency();
-    }
-  });
-
-  document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape" &&
-        panel.classList.contains("is-open")) {
-      closeEmergency();
-    }
-  });
-})();
-</script>
-<!-- END EMERGENCY ASSISTANCE -->
 </body>
 </html>
