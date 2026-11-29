@@ -917,6 +917,239 @@ async function initialise(){
 }
 initialise();
 </script>
+
+<!-- PHASE 6C: CLINICIAN-APPROVED INSTRUCTIONS -->
+<style>
+#ihgApprovedMedication{
+  max-width:1100px;
+  margin:24px auto;
+  padding:22px;
+  border:1px solid #dce8e1;
+  border-radius:16px;
+  background:#fff;
+  color:#153b35;
+}
+#ihgApprovedMedication h2{margin:0 0 10px}
+#ihgApprovedMedication .ihg-med-card{
+  padding:18px;
+  margin:12px 0;
+  border:1px solid #dce8e1;
+  border-radius:12px;
+  background:#f8fbf9;
+}
+#ihgApprovedMedication .ihg-med-card p{
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+#ihgApprovedMedication .ihg-med-badge{
+  display:inline-block;
+  padding:5px 10px;
+  border-radius:20px;
+  background:#e4f3e9;
+  color:#146b58;
+  font-size:12px;
+  font-weight:700;
+}
+#ihgApprovedMedication button{
+  padding:10px 15px;
+  border:0;
+  border-radius:9px;
+  background:#146b58;
+  color:white;
+  cursor:pointer;
+}
+#ihgApprovedMedication button:disabled{opacity:.5}
+</style>
+
+<script>
+(function(){
+"use strict";
+
+const client=window.supabase.createClient(
+ "https://okgthmbbvpsrjovvmwib.supabase.co",
+ "sb_publishable_4CRZMDFAZ2sq0mPdQomphA_eNB-sfN-"
+);
+
+const section=document.createElement("section");
+section.id="ihgApprovedMedication";
+section.hidden=true;
+
+const heading=document.createElement("h2");
+const description=document.createElement("p");
+const refresh=document.createElement("button");
+const status=document.createElement("p");
+const records=document.createElement("div");
+
+refresh.type="button";
+records.setAttribute("aria-live","polite");
+
+section.append(
+ heading,description,refresh,status,records
+);
+
+const dashboard=document.getElementById("dashboardView");
+if(!dashboard){
+ console.warn("IsoHealthGuide dashboard not found");
+ return;
+}
+
+dashboard.appendChild(section);
+
+const dictionary={
+ en:{
+  title:"My approved medication instructions",
+  intro:"Instructions recorded and approved by your healthcare professional.",
+  refresh:"Refresh instructions",
+  empty:"No approved instructions available.",
+  loading:"Loading approved instructions...",
+  login:"Sign in to view your instructions.",
+  error:"Unable to load instructions.",
+  approved:"Approved record",
+  schedule:"Schedule",
+  caution:"Follow the original instructions provided by your healthcare professional. This feature does not provide medical advice."
+ },
+ zu:{
+  title:"Imiyalelo yami yemithi egunyaziwe",
+  intro:"Imiyalelo ebhalwe futhi yagunyazwa umsebenzi wezempilo.",
+  refresh:"Vuselela imiyalelo",
+  empty:"Ayikho imiyalelo egunyaziwe etholakalayo.",
+  loading:"Kulayishwa imiyalelo...",
+  login:"Ngena ukuze ubone imiyalelo yakho.",
+  error:"Ayikwazanga ukulayisha imiyalelo.",
+  approved:"Irekhodi eligunyaziwe",
+  schedule:"Uhlelo",
+  caution:"Landela imiyalelo yasekuqaleni evela kumsebenzi wezempilo. Leli thuluzi alinikezi izeluleko zezokwelapha."
+ },
+ st:{
+  title:"Ditaelo tsa ka tsa meriana tse amohetsweng",
+  intro:"Ditaelo tse ngotsweng le ho amohelwa ke mosebeletsi wa bophelo.",
+  refresh:"Ntjhafatsa ditaelo",
+  empty:"Ha ho ditaelo tse amohetsweng.",
+  loading:"Ho kenngwa ditaelo...",
+  login:"Kena ho bona ditaelo tsa hao.",
+  error:"Ditaelo ha di a kgona ho kenngwa.",
+  approved:"Rekoto e amohetsweng",
+  schedule:"Lenaneo",
+  caution:"Latela ditaelo tsa pele tse tswang ho mosebeletsi wa bophelo. Sesebediswa sena ha se fane ka keletso ya bongaka."
+ },
+ af:{
+  title:"My goedgekeurde medikasie-instruksies",
+  intro:"Instruksies wat deur jou gesondheidswerker aangeteken en goedgekeur is.",
+  refresh:"Herlaai instruksies",
+  empty:"Geen goedgekeurde instruksies beskikbaar nie.",
+  loading:"Laai instruksies...",
+  login:"Meld aan om jou instruksies te sien.",
+  error:"Kon nie instruksies laai nie.",
+  approved:"Goedgekeurde rekord",
+  schedule:"Skedule",
+  caution:"Volg die oorspronklike instruksies van jou gesondheidswerker. Hierdie hulpmiddel verskaf nie mediese advies nie."
+ }
+};
+
+function language(){
+ return document.getElementById("languageSelect")?.value||"en";
+}
+
+function words(){
+ return dictionary[language()]||dictionary.en;
+}
+
+function translate(){
+ const t=words();
+ heading.textContent=t.title;
+ description.textContent=t.intro;
+ refresh.textContent=t.refresh;
+}
+
+async function loadApproved(){
+ translate();
+ records.replaceChildren();
+
+ const t=words();
+ status.textContent=t.loading;
+ refresh.disabled=true;
+
+ try{
+  const {data:{user},error:authError}=
+   await client.auth.getUser();
+
+  if(authError||!user){
+   status.textContent=t.login;
+   return;
+  }
+
+  const {data,error}=await client
+   .from("ihg_medication_instructions")
+   .select(
+    "id,medication_name,instructions,schedule_description,approved_at"
+   )
+   .eq("patient_id",user.id)
+   .eq("status","approved")
+   .order("approved_at",{ascending:false});
+
+  if(error)throw error;
+
+  status.textContent=data.length?"":t.empty;
+
+  data.forEach(item=>{
+   const card=document.createElement("article");
+   card.className="ihg-med-card";
+
+   const name=document.createElement("h3");
+   name.textContent=item.medication_name;
+
+   const badge=document.createElement("span");
+   badge.className="ihg-med-badge";
+   badge.textContent=t.approved;
+
+   const instructions=document.createElement("p");
+   instructions.textContent=item.instructions;
+
+   const schedule=document.createElement("p");
+   schedule.textContent=
+    t.schedule+": "+(item.schedule_description||"—");
+
+   const caution=document.createElement("p");
+   caution.textContent=t.caution;
+   caution.style.fontSize="13px";
+
+   card.append(
+    name,badge,instructions,schedule,caution
+   );
+   records.append(card);
+  });
+
+ }catch(error){
+  console.error("Medication retrieval failed",error);
+  status.textContent=t.error;
+ }finally{
+  refresh.disabled=false;
+ }
+}
+
+refresh.addEventListener("click",loadApproved);
+
+document.getElementById("languageSelect")
+ ?.addEventListener("change",loadApproved);
+
+client.auth.onAuthStateChange((_event,session)=>{
+ section.hidden=!session;
+ if(session){
+  setTimeout(loadApproved,0);
+ }else{
+  records.replaceChildren();
+ }
+});
+
+client.auth.getSession().then(({data})=>{
+ section.hidden=!data.session;
+ if(data.session)loadApproved();
+});
+
+})();
+</script>
+<!-- END PHASE 6C -->
+
 </body>
 </html>
 
